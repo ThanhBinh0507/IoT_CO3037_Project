@@ -36,11 +36,11 @@ Số chân lấy từ **định nghĩa board chính thức của OhStem** (`AITT
 | DHT20 | SDA / SCL / VCC / GND | cổng **I2C** (SDA = A4, SCL = A5) | 11 / 12 | `PIN_I2C_SDA`, `PIN_I2C_SCL` |
 | LCD 16x2 I2C | SDA / SCL / VCC / GND | cổng **I2C** thứ hai (chung bus với DHT20) | 11 / 12 | `LCD_I2C_ADDR` (0x21 hoặc 0x27) |
 | Cảm biến ánh sáng | OUT (analog) | cổng **A0** | 1 | `PIN_LIGHT` |
-| Mắt đọc IR | OUT | **D2** | 5 | `PIN_IR_RX` |
-| USB đóng ngắt, kênh 1 (quạt) | IN1 | **D3** | 6 | `PIN_FAN` |
-| Relay | IN | **D4** | 7 | `PIN_OUTLET` |
-| Servo MG90 | tín hiệu (cam/vàng) | **D5**, hàng chân GVS | 8 | `PIN_SERVO` |
-| 4 LED RGB | DIN | **D6** | 9 | `PIN_RGB_LEDS` |
+| Mắt đọc IR | OUT | cổng **A3-A2** (A2) | 3 | `PIN_IR_RX` |
+| USB đóng ngắt, kênh 1 (quạt) | IN1 | cổng **D4-D3** (D3) | 6 | `PIN_FAN` |
+| Relay | IN | cổng **D6-D5** (D5) | 8 | `PIN_OUTLET` |
+| Servo MG90 | nâu-G, đỏ-V, cam-S | hàng chân **G-V-S của D11** | 38 | `PIN_SERVO` |
+| 4 LED RGB | DIN | cổng **D10-D9** (D9) | 18 | `PIN_RGB_LEDS` |
 | Nút xác nhận | — | nút **BOOT** có sẵn | 0 | `PIN_ACK_BUTTON` |
 
 ```
@@ -48,11 +48,11 @@ Số chân lấy từ **định nghĩa board chính thức của OhStem** (`AITT
  DHT20 ──────I2C────►│ SDA=A4 (11) / SCL=A5 (12)                │
  LCD 16x2 ───I2C────►│   (chung bus I2C)                        │
  Ánh sáng ──────────►│ A0 (1)                                   │
- Mắt IR ────────────►│ D2 (5)                                   │
+ Mắt IR ────────────►│ A2 (3)                                   │
                      │ D3 (6) ─────► USB đóng ngắt kênh 1 ─► Quạt│
-                     │ D4 (7) ─────► Relay (ổ cắm mô phỏng)     │
-                     │ D5 (8) ─────► Servo MG90 (cửa sổ)        │
-                     │ D6 (9) ─────► 4 LED RGB                  │
+                     │ D5 (8) ─────► Relay (ổ cắm mô phỏng)     │
+                     │ D11 (38) ───► Servo MG90 (cửa sổ)        │
+                     │ D9 (18) ────► 4 LED RGB                  │
                      │ BOOT (0): giữ 1,5 s = xác nhận báo cháy  │
                      └──────────────────────────────────────────┘
                             ▲  ESP-NOW (T06) + BLE (T03)  │
@@ -169,7 +169,7 @@ link: espnow=on ble=on (connected=1 rx=38 lost=0)
 | Chip dừng với `Should enable WiFi modem sleep when both WiFi and Bluetooth are enabled` | Ai đó đã sửa thành `WiFi.setSleep(false)`. S38 bắt lỗi này |
 | Không có `0x38` trong dòng `I2C scan` | Dây SDA/SCL của DHT20 đảo hoặc lỏng |
 | LCD sáng nhưng không có chữ | Địa chỉ sai (đổi `LCD_I2C_ADDR` theo dòng I2C), hoặc vặn biến trở tương phản sau LCD |
-| `faults=LIGHT` khi phòng tối | Đã biết (V09). Bật đèn rồi đo lại; ghi kết quả cho mục X.1 của `test/TESTCASES.md` |
+| `faults=LIGHT` | Giá trị ánh sáng dính trần (≥ 4090) liên tục 60 s: cảm biến chập hoặc bị đèn chiếu thẳng quá lâu. Phòng tối **không** còn gây lỗi này (V09 đã sửa) |
 | `link: ... ble=off` | `ROOM_ID` hai node lệch nhau; Node 2 chưa chạy; hoặc dùng điện thoại xem `KTX-N2-101` có quảng bá không (mục 6.3) |
 | `espnow=off` nhưng `ble=on` | Node 2 đang lệch kênh Wi-Fi (router đổi kênh). Node 2 tự dò lại sau 10 s; BLE vẫn giữ dữ liệu PIR trong lúc đó |
 

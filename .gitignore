@@ -7,3 +7,6 @@ test/fire_logic_test
 tools/.build/
 tools/.virtual_node1_state.json*
 test/utf8_util_test
+test/build/
+__pycache__/
+*.pyc

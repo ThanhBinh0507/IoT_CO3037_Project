@@ -17,12 +17,12 @@
 /* ---------- Chân (GPIO của ESP32-S3) ---------- */
 #define PIN_I2C_SDA     11   /* DHT20 + LCD 16x2 dùng chung bus I2C */
 #define PIN_I2C_SCL     12
-#define PIN_LIGHT        1   /* A0: cảm biến ánh sáng (analog) */
-#define PIN_IR_RX        3   /* D2: mắt đọc hồng ngoại */
-#define PIN_FAN          6   /* D3: quạt mini (qua module / USB đóng ngắt kênh 1) */
-#define PIN_OUTLET       8   /* D4: relay mô phỏng ổ cắm điện trong phòng */
-#define PIN_SERVO        38   /* D5: servo MG90 kéo cửa sổ / rèm */
-#define PIN_RGB_LEDS     18   /* D6: dải 4 LED RGB */
+#define PIN_LIGHT        1   /* cổng A1-A0 (dây vàng = A0): cảm biến ánh sáng (analog) */
+#define PIN_IR_RX        3   /* cổng A3-A2 (A2): mắt đọc hồng ngoại */
+#define PIN_FAN          6   /* cổng D4-D3 (D3): quạt mini qua USB đóng ngắt kênh 1 */
+#define PIN_OUTLET       8   /* cổng D6-D5 (D5): relay mô phỏng ổ cắm điện trong phòng */
+#define PIN_SERVO       38   /* hàng G-V-S của D11: servo MG90 kéo cửa sổ / rèm */
+#define PIN_RGB_LEDS    18   /* cổng D10-D9 (D9): dải 4 LED RGB */
 #define PIN_ACK_BUTTON   0   /* nút BOOT trên board: giữ 1.5 s để xác nhận báo cháy */
 
 #define NEOPIXEL_COUNT   4

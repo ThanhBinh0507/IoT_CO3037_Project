@@ -15,7 +15,7 @@ Kế hoạch sửa các lỗ hổng V01–V19 trong [`security-review.md`](secur
 | **5. Luồng mạng** | V06, V07 | Tách web và ESP-NOW khỏi `comm_task`, hoặc chuyển sang kết nối không chặn | **High**, và **chỉ làm sau khi đo trên kit** | Động tới phân luồng FreeRTOS, dễ sinh lỗi mới. Nếu `web_tc.py --no-internet` / `--dos` cho thấy ảnh hưởng nhỏ thì chỉ cần ghi vào mục Hạn chế |
 
 Không cần sửa code, chỉ cần quyết định hoặc ghi vào báo cáo (effort **Low**):
-- **V09:** đo trên kit trước bằng `serial_tc.py --interactive`, có kết quả rồi mới sửa (khoảng 1 dòng).
+- **V09:** đã sửa 16/12/2026 (`light_health.h`): phòng tối hợp lệ, chỉ dính trần phía sáng 60 s mới là lỗi. Còn đo xác nhận trên kit bằng `serial_tc.py --interactive`.
 - **V18, V19:** bổ sung vào mục Giới hạn của README và mục 5.2 của báo cáo.
 
 ## Thứ tự

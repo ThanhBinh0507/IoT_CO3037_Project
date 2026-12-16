@@ -188,7 +188,8 @@ expect(re.search(r"board_upload\.flash_size\s*=\s*4MB", pio1) is not None
 sens = code("node1_room_controller/src/sensors.cpp")
 mx = float(re.search(r"TEMP_PLAUSIBLE_MAX\s+([\d.]+)", cfg1).group(1))
 expect(mx >= 125, "S20", f"DHT20 đọc tới {mx:.0f} °C vẫn là số đo hợp lệ (nhiệt nguy hiểm), không bị coi là lỗi (V10)")
-expect("raw <= 5" not in sens, "S21", "ánh sáng ≤ 5 trong 10 s (phòng tắt đèn ban đêm) bị coi là lỗi cảm biến -> cần đo", known="V09")
+expect("raw <= 5" not in sens and "light_health_step" in sens, "S21",
+       "phòng tối (ánh sáng gần 0) là số đo hợp lệ, không bị coi là lỗi cảm biến; chỉ dính trần phía sáng 60 s mới là lỗi (V09)")
 expect(re.search(r"scanNetworks\([^)]+\)", n2) is not None, "S22",
        "Node 2 quét kênh mặc định (~300 ms × 13 kênh ≈ 3,9 s) sát TWDT 5 s, không gửi PIR trong lúc quét", known="V12")
 expect("UPDATE_SIZE_UNKNOWN" not in comm or "writeToStream" in comm, "S23",

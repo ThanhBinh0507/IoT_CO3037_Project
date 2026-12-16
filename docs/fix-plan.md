@@ -306,4 +306,5 @@ và ghi vào cuối file này mục nào đã xong / chưa kiểm chứng trên 
 
 | 2026-12-04 | T03 BLE (thêm mã), V20 | Node 2 là GATT server, Node 1 là GATT client; gói PRESENCE đi song song ESP-NOW và BLE, xử lý chung bằng `presence_rx()`; trạng thái phòng ghi ngược qua BLE. Node 1 build cho flash 4 MB, bảng phân vùng `min_spiffs.csv`. Buzzer Node 2 dùng GPIO 25 có sẵn. Thêm `common/room_ble.h`, `ble_link.cpp`, `test/host/room_ble_test.cpp`, S38, S39, `docs/huong-dan-kit.md` | `run_all.sh` không FAIL (app_logic 44, room_ble 16, static 56); `test_virtual_node1.py` 40/40; biên dịch Node 1 (3 env) và Node 2 với NimBLE-Arduino 1.4.3. Chưa chạy trên kit |
 
+| 2026-12-16 | V09 | `light_health.h`: phòng tối là số đo hợp lệ; chỉ dính trần phía sáng 60 s mới là lỗi cảm biến ánh sáng. Node 1 ảo, S21, `serial_tc.py` cập nhật theo. Đồng bộ chân Node 1 với kit thực tế (relay GPIO 8, servo 38, LED 18, IR 3) trong `config.h`, sơ đồ Wokwi, README, hướng dẫn kit | `light_health` 14/14; `run_all.sh` không FAIL; `test_virtual_node1.py` đạt; biên dịch 3 env Node 1 + Node 2. Chưa đo trên kit |
 Unit test sau cụm sửa: `fire_logic` 9/9 pass (không đổi `fire_logic.*`).

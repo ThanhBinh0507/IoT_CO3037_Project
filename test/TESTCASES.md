@@ -81,5 +81,5 @@ Mỗi đợt có thêm testcase **hồi quy** (mã R): những gì đang đúng 
 
 | ID | V | Loại | Bước | Kết quả mong đợi |
 |---|---|---|---|---|
-| X.1 | V09 | Kit | `serial_tc.py --interactive`, che cảm biến 15 s | Không có "LỖI cảm biến LIGHT". Nếu có: chỉ coi ≥ 4090 là lỗi |
+| X.1 | V09 | Máy tính + Kit | `light_health_test.cpp`; trên kit `serial_tc.py --interactive`, che cảm biến 15 s | Không có "LỖI cảm biến LIGHT" khi tối; dính trần sáng 60 s mới báo lỗi (đã sửa 16/12/2026) |
 | X.2 | V18, V19 | Tay | Đọc README mục Giới hạn | Có ghi MQTT không TLS và hành vi tắt lại thiết bị khi phòng trống |

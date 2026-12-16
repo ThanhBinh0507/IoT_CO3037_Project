@@ -71,7 +71,7 @@ flowchart LR
 - **Lõi an toàn tách khỏi mạng.** Đọc cảm biến, quyết định và chấp hành chạy trên core 1 với ưu tiên cao. Wi-Fi, MQTT, BLE, OTA và web chạy trên core 0. Mạng chậm hay mất không làm chậm việc phát hiện cháy.
 - **Báo cháy được chốt.** Chỉ xác nhận tại chỗ (giữ nút BOOT 1,5 s, phím OK trên remote IR, hoặc lệnh `ack` qua cáp USB) mới tắt được báo cháy. Dashboard, web, RuleChain và RPC đều bị khóa liên động trong lúc cháy.
 - **Không mất trạng thái khi reset.** Trạng thái báo cháy lưu trong RTC RAM. Watchdog reset chip giữa lúc đang cháy thì Node 1 khôi phục ngay trạng thái FIRE.
-- **Cảm biến hỏng thì nhạy hơn, không kém đi.** Cảm biến ánh sáng lỗi thì chỉ cần nhiệt tăng nhanh là báo cháy. DHT20 hỏng giữa lúc đang có dấu hiệu ánh sáng thì cũng báo cháy.
+- **Cảm biến hỏng thì nhạy hơn, không kém đi.** Cảm biến ánh sáng lỗi (dính trần phía sáng 60 s) thì chỉ cần nhiệt tăng nhanh là báo cháy. DHT20 hỏng giữa lúc đang có dấu hiệu ánh sáng thì cũng báo cháy. Phòng tối là số đo hợp lệ, không bị coi là lỗi.
 - **Hai đường tới Node 2.** BLE và ESP-NOW chở cùng một gói tin. Node 2 chỉ bị coi là mất khi cả hai đường cùng im lặng.
 - **Logic phát hiện cháy là C++ thuần** (`fire_logic.cpp`), nhận thời gian làm tham số, nên chạy được unit test trên máy tính và dùng lại trong Node 1 ảo.
 
@@ -160,7 +160,7 @@ Mỗi cổng Grove mang hai chân; module dùng **dây vàng**, tức chân ghi 
 | Cảm biến ánh sáng | `A1-A0` | A0 | 1 | `PIN_LIGHT` |
 | Quạt (qua USB đóng ngắt) | `D4-D3` | D3 | 6 | `PIN_FAN` |
 | Relay (ổ cắm) | `D6-D5` | D5 | 8 | `PIN_OUTLET` |
-| Servo MG90 (cửa sổ) | hàng G-V-S cạnh D7 | D7 | 10 | `PIN_SERVO` |
+| Servo MG90 (cửa sổ) | hàng G-V-S cạnh D11 | D11 | 38 | `PIN_SERVO` |
 | 4 LED RGB | `D10-D9` | D9 | 18 | `PIN_RGB_LEDS` |
 | Mắt đọc IR | `A3-A2` | A2 | 3 | `PIN_IR_RX` |
 | Nút xác nhận | nút **BOOT** có sẵn | — | 0 | `PIN_ACK_BUTTON` |
@@ -299,8 +299,9 @@ python3 test/batch_check.py all
 | `fire_logic` + `fire_logic_ext` | Logic phát hiện cháy: ngưỡng, xác nhận chéo, học đèn, cảm biến hỏng, khôi phục sau reset | 9 + 44 đạt |
 | `app_logic` | Khóa liên động, thời gian phòng trống, RTC RAM, nhật ký, gói PIR qua hai đường | 44 đạt |
 | `room_link`, `room_ble` | Gói ESP-NOW/BLE, lọc mã phòng, gói quảng bá BLE, fuzz | 19 + 16 đạt |
+| `light_health` | Phòng tối không bị coi là cảm biến hỏng (V09); chỉ dính trần phía sáng 60 s mới là lỗi | 14 đạt |
 | `wokwi_dht20` | Custom chip DHT20 của Wokwi với thư viện DHT20 thật | 14 đạt |
-| `static_checks.py` | 56 bất biến an toàn và cấu hình (chân, watchdog, khóa liên động, BLE, phân vùng…) | 56 đạt, 5 mục đã biết |
+| `static_checks.py` | Bất biến an toàn và cấu hình (chân, watchdog, khóa liên động, BLE, phân vùng, sơ đồ Wokwi khớp `config.h`…) | Không lỗi; 4 mục đã biết (V11, V15, V18, V20) |
 | `sim_room`, `n06`, `n06_ext` | Phòng giả lập, logic phát hiện sự cố của N06 | 19 + 35 đạt |
 | `tools/test_virtual_node1.py` | Node 1 ảo với broker MQTT: cháy, khóa liên động, OTA, watchdog, chuyển đường BLE/ESP-NOW | 40/40 |
 

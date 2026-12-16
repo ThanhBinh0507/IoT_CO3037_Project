@@ -252,12 +252,13 @@ class VirtualNode1:
         if not self.task_running("light"):
             return
         if self.light_broken:
-            raw = 0
+            raw = 4095   # cảm biến chập lên 3,3 V: dính trần phía sáng (V09: phía tối là phòng tối, hợp lệ)
         else:
             raw = max(0, min(4095, self.light + random.randint(-30, 30) + (700 if self.applied()["lamp"] else 0)))
-        self.light_stuck = self.light_stuck + 1 if raw <= 5 or raw >= 4090 else 0
-        self.light_ok = self.light_stuck < 50
-        self.fault_report(1, not self.light_ok, "gia tri dinh bien 10 s")
+        # giống light_health.h: chỉ dính trần phía sáng 60 s (300 mẫu x 200 ms) mới là lỗi
+        self.light_stuck = self.light_stuck + 1 if raw >= 4090 else 0
+        self.light_ok = self.light_stuck < 300
+        self.fault_report(1, not self.light_ok, "dinh tran sang 60 s")
         self.light_val = max(0, min(4095, raw + self.sim_light))
 
     def tick_node2(self, now):
@@ -615,7 +616,7 @@ class VirtualNode1:
   hang <fire|act|fault>     treo luồng lõi -> TWDT reset sau 5 s
   reboot                    reset mềm (giữ RTC RAM)
   fault dht on|off          DHT20 đọc lỗi
-  fault light on|off        cảm biến ánh sáng dính 0
+  fault light on|off        cảm biến ánh sáng chập, dính trần 4095 (báo lỗi sau 60 s)
   motion auto|on|off        PIR của Node 2
   node2 on|off              bật/tắt Node 2 (cả hai đường)
   link espnow|ble on|off    bật/tắt riêng một đường tới Node 2 (T06 / T03)

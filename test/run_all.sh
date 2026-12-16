@@ -41,6 +41,8 @@ if build room_link -Itest/host -Icommon test/host/room_link_test.cpp; then
   run room_link "$BUILD/room_link"; else failed+=("room_link(build)"); fi
 if build room_ble -Itest/host -Icommon test/host/room_ble_test.cpp; then
   run room_ble "$BUILD/room_ble"; else failed+=("room_ble(build)"); fi
+if build light_health -Itest/host -I$SRC test/host/light_health_test.cpp; then
+  run light_health "$BUILD/light_health"; else failed+=("light_health(build)"); fi
 
 # Custom chip DHT20 của Wokwi + thư viện DHT20 thật (cần thư viện: có sau lần pio run đầu tiên)
 DHT20_DIR="${DHT20_DIR:-$(ls -d node1_room_controller/.pio/libdeps/*/DHT20 2>/dev/null | head -1)}"
