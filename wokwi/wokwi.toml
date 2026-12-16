@@ -1,0 +1,10 @@
+# Mô phỏng Node 1 bằng Wokwi. Firmware build bằng: pio run -d node1_room_controller -e wokwi
+[wokwi]
+version = 1
+firmware = '../node1_room_controller/.pio/build/wokwi/firmware.bin'
+elf = '../node1_room_controller/.pio/build/wokwi/firmware.elf'
+
+# Custom chip DHT20 (Wokwi không có sẵn). Mã nguồn: chips/dht20/dht20.chip.c
+[[chip]]
+name = 'dht20'
+binary = 'chips/dht20/dht20.chip.wasm'

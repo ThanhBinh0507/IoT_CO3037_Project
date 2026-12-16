@@ -1,0 +1,9 @@
+.pio/
+.vscode/
+common/secrets.h
+test/fire_logic_test
+*.bin
+.venv/
+tools/.build/
+tools/.virtual_node1_state.json*
+test/utf8_util_test

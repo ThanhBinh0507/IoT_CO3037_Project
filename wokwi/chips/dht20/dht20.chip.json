@@ -1,0 +1,10 @@
+{
+  "name": "DHT20",
+  "author": "BTL IoT - Phòng KTX thông minh",
+  "pins": ["VCC", "SDA", "GND", "SCL"],
+  "controls": [
+    {"id": "temperature", "label": "Nhiệt độ (°C)", "type": "range", "min": -40, "max": 120, "step": 0.1},
+    {"id": "humidity", "label": "Độ ẩm (%)", "type": "range", "min": 0, "max": 100, "step": 0.5},
+    {"id": "fault", "label": "Lỗi cảm biến (1 = không trả lời I2C)", "type": "range", "min": 0, "max": 1, "step": 1}
+  ]
+}

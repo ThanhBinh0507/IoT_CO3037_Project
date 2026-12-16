@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhật ký sự cố — Phòng KTX</title>
+<style>
+:root{--wall:#E9EEEA;--ink:#1D2B2A;--soft:#5B6B68;--line:#C9D3CF;--door:#2E6B5E;--warn:#B7791F;--fire:#C0392B;--surface:#F6F8F7;--on-door:#FFFFFF;--info:#3C6E91}
+@media (prefers-color-scheme:dark){:root{--wall:#151C1B;--ink:#E4ECE9;--soft:#93A39F;--line:#2C3836;--door:#5FB3A0;--warn:#E0A63A;--fire:#E5584A;--surface:#1C2524;--on-door:#10201C;--info:#7FB0D6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 12px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.2}
+header p{margin:4px 0 0;color:var(--soft)}
+main{max-width:1080px;margin:0 auto;padding:16px}
+form,fieldset{border:0;margin:0;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{max-width:100%;display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
+input,select{max-width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+input[type=checkbox]{min-width:auto}
+.check{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+button{font:inherit;padding:7px 14px;border:2px solid var(--door);border-radius:6px;background:var(--door);color:var(--on-door);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+#status{min-height:1.5em;margin:8px 0 0;color:var(--soft)}
+#status.err{color:var(--fire)}
+#demo{display:none;margin:12px 0 0;padding:8px 12px;border-left:4px solid var(--warn);background:var(--surface)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:20px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+h2{font-size:18px;margin:0 0 4px}
+.sub{color:var(--soft);font-size:14px;margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+.inc{display:grid;grid-template-columns:4px 1fr;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.inc::before{content:"";grid-row:1/4;border-radius:2px;background:var(--info)}
+.inc.critical::before{background:var(--fire)}.inc.warning::before{background:var(--warn)}
+.inc b{font-weight:600}
+.inc .meta{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.inc.seen{opacity:.55}
+.inc button{justify-self:start;margin-top:4px;padding:2px 10px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chips button{padding:3px 10px;font-size:14px;border-width:1px;background:transparent;color:var(--ink);border-color:var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--wall);border-color:var(--ink)}
+.ev{display:grid;grid-template-columns:7.5em 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ev time{color:var(--soft);font-variant-numeric:tabular-nums}
+.ev .tag{display:inline-block;font-size:12px;padding:0 6px;margin-right:6px;border-radius:4px;border:1px solid var(--line);color:var(--soft)}
+.ev.fire .tag{border-color:var(--fire);color:var(--fire)}.ev.fault .tag,.ev.rejected .tag{border-color:var(--warn);color:var(--warn)}
+.day{font-weight:600;padding:12px 0 4px;border-bottom:2px solid var(--ink)}
+.alarms{margin:0 0 16px}
+.alarms li{padding:4px 0;font-size:15px}
+.empty{color:var(--soft);padding:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nhật ký sự cố phòng KTX</h1>
+  <p>Đọc dữ liệu từ CoreIOT, tự phát hiện sự cố và lưu lại để tra cứu.</p>
+</header>
+<main>
+  <form id="login">
+    <div class="row">
+      <label>Máy chủ <input id="host" value="https://app.coreiot.io" size="22" autocomplete="url"></label>
+      <label>Tài khoản <input id="user" autocomplete="username" size="20"></label>
+      <label>Mật khẩu <input id="pass" type="password" autocomplete="current-password" size="14"></label>
+      <label title="Tài khoản đăng nhập bằng Google/Facebook/GitHub không có mật khẩu: đăng nhập CoreIOT như thường, vào Hồ sơ (Profile) -> Copy JWT token, dán vào đây">hoặc JWT token <input id="jwtin" type="password" size="14" placeholder="dán JWT nếu đăng nhập Google"></label>
+      <label>Device ID (cách nhau bằng dấu phẩy) <input id="ids" size="40" placeholder="ID của Phong-A101, Phong-A102"></label>
+      <button type="submit">Đăng nhập và tải</button>
+    </div>
+  </form>
+  <div class="row" style="margin-top:12px">
+    <label>Khoảng thời gian
+      <select id="range"><option value="3600">1 giờ</option><option value="21600">6 giờ</option><option value="86400" selected>24 giờ</option><option value="604800">7 ngày</option></select>
+    </label>
+    <label>Ngưỡng "quên tắt thiết bị" (phút) <input id="vacmin" type="number" min="1" value="30" style="width:6em"></label>
+    <label class="check"><input id="writeback" type="checkbox"> Ghi sự cố mới lên CoreIOT (telemetry <code>incident</code>)</label>
+    <button type="button" class="ghost" id="csv">Xuất CSV</button>
+    <button type="button" class="ghost" id="clear">Xóa bộ nhớ sự cố</button>
+  </div>
+  <p id="status" role="status"></p>
+  <p id="demo">Đang hiển thị DỮ LIỆU MẪU (<code>?demo=1</code>). Không dùng làm minh chứng.</p>
+
+  <div class="cols">
+    <section aria-labelledby="h-inc">
+      <h2 id="h-inc">Sự cố phát hiện được</h2>
+      <p class="sub" id="inc-sum">Chưa có dữ liệu.</p>
+      <ul class="alarms" id="alarms"></ul>
+      <ol id="incidents"></ol>
+    </section>
+    <section aria-labelledby="h-ev">
+      <h2 id="h-ev">Dòng thời gian sự kiện</h2>
+      <p class="sub">Từ khóa telemetry <code>event</code> do Node 1 gửi.</p>
+      <div class="chips" id="chips"></div>
+      <ol id="events"></ol>
+    </section>
+  </div>
+</main>
+<script>
+// các hàm thuần, có test: tools/test_n06.js
+// <pure>
+/* Thứ tự quan trọng: mục đầu tiên khớp được chọn ("Từ chối ... đang báo cháy" là bị chặn, không phải cháy) */
+const CATS = {
+  rejected: {label: "Bị chặn",     re: /^Từ chối/},
+  ota:      {label: "OTA",         re: /^OTA/},
+  fire:     {label: "Cháy",        re: /BÁO CHÁY|Trạng thái phòng: FIRE|Đã ngắt ổ cắm/i},
+  fault:    {label: "Lỗi, watchdog", re: /LỖI|WATCHDOG|Mất liên lạc|cô lập|Khởi động lại do watchdog|hoạt động lại|kết nối lại/i},
+  auto:     {label: "RuleChain",   re: /^RuleChain:/},
+  alert:    {label: "Cảnh báo",    re: /Trạng thái phòng: (PRE_ALARM|NORMAL)|xác nhận/i},
+  control:  {label: "Điều khiển",  re: /^(web|remote IR|CoreIOT|Serial):/i},
+  network:  {label: "Mạng",        re: /^(Wi-Fi|MQTT|ESP-NOW|BLE)/},   /* từng đường tới Node 2; mất CẢ HAI mới là "Mất liên lạc" (lỗi) */
+  test:     {label: "Thử nghiệm",  re: /^\[test\]/},
+};
+
+function classify(text) {
+  for (const [k, c] of Object.entries(CATS)) if (c.re.test(text)) return k;
+  return "other";
+}
+
+/* TB trả {key:[{ts,value}]} mới nhất trước, value là chuỗi -> mảng cũ trước, value đã ép kiểu */
+function series(raw, key) {
+  return (raw[key] || []).map(p => {
+    let v = p.value;
+    if (v === "true") v = true; else if (v === "false") v = false;
+    else if (v !== "" && !isNaN(Number(v))) v = Number(v);
+    return {ts: Number(p.ts), v};
+  }).sort((a, b) => a.ts - b.ts);
+}
+
+/* Giá trị gần nhất của một chuỗi tại thời điểm ts */
+function valueAt(s, ts) {
+  let lo = 0, hi = s.length - 1, best;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (s[m].ts <= ts) { best = s[m].v; lo = m + 1; } else hi = m - 1; }
+  return best;
+}
+
+/* Phát hiện sự cố từ dữ liệu một thiết bị. opts: {vacantLimitS, now, offlineS} */
+function detect(dev, raw, opts) {
+  const out = [];
+  const add = (ts, type, severity, text) => out.push({id: `${dev.id}|${type}|${ts}`, device: dev.name, deviceId: dev.id, ts, type, severity, text});
+
+  /* V04: mẫu đầu tiên của khoảng dữ liệu chỉ cho biết trạng thái ĐANG CÓ, không phải lúc nó
+   * bắt đầu. Nếu coi nó là chuyển trạng thái thì mỗi lần cửa sổ dữ liệu trượt lại sinh một sự cố
+   * mới (dấu thời gian khác). Vì vậy mọi phát hiện dạng "chuyển trạng thái" khởi tạo từ mẫu đầu;
+   * tình trạng đã có từ trước khoảng dữ liệu được báo riêng bằng ongoingAtStart(). */
+  const st = series(raw, "state");
+  let prev = st.length ? st[0].v : undefined;
+  for (const p of st) {
+    if (p.v !== prev) {
+      if (p.v === "FIRE") add(p.ts, "fire", "critical", "Báo cháy");
+      if (p.v === "PRE_ALARM") add(p.ts, "pre_alarm", "warning", "Cảnh báo sớm (một dấu hiệu bất thường)");
+    }
+    prev = p.v;
+  }
+
+  const temp = series(raw, "temperature");
+  let hot = temp.length ? temp[0].v > 35 : false;
+  for (let i = 0; i < temp.length; i++) {
+    const p = temp[i], q = temp[i - 1];
+    if (q && p.ts - q.ts <= 30000 && p.v - q.v >= 3)
+      add(p.ts, "temp_jump", "warning", `Nhiệt tăng ${(p.v - q.v).toFixed(1)} °C trong ${Math.round((p.ts - q.ts) / 1000)} s`);
+    if (p.v > 35 && !hot) add(p.ts, "temp_high", "warning", `Nhiệt độ cao ${p.v} °C`);
+    hot = p.v > 35;
+  }
+
+  const fl = series(raw, "faults");
+  let f0 = fl.length ? fl[0].v : 0;
+  for (const p of fl) {
+    if (p.v > 0 && !f0) add(p.ts, "fault", "warning", `Lỗi cảm biến: ${valueAt(series(raw, "fault_names"), p.ts) || p.v}`);
+    f0 = p.v;
+  }
+
+  const n2 = series(raw, "node2_online");
+  let on = n2.length ? n2[0].v !== false : true;
+  for (const p of n2) {
+    if (p.v === false && on) add(p.ts, "node2_lost", "info", "Mất liên lạc với cảm biến cửa (Node 2)");
+    on = p.v !== false;
+  }
+
+  const outlet = series(raw, "outlet"), fan = series(raw, "fan"), lamp = series(raw, "lamp");
+  const vac = series(raw, "vacant_s");
+  const isForgot = p => p.v >= opts.vacantLimitS && [outlet, fan, lamp].some(s => valueAt(s, p.ts) === true);
+  let forgot = vac.length ? isForgot(vac[0]) : false;
+  for (const p of vac) {
+    const bad = isForgot(p);
+    if (bad && !forgot) add(p.ts, "forgot", "warning", `Phòng trống ${Math.round(p.v / 60)} phút nhưng thiết bị còn bật`);
+    forgot = bad;
+  }
+
+  for (const p of series(raw, "fw_state"))
+    if (p.v === "FAILED") add(p.ts, "ota_failed", "info", `OTA thất bại: ${valueAt(series(raw, "fw_error"), p.ts) || "không rõ lý do"}`);
+
+  for (const p of series(raw, "event"))
+    if (classify(String(p.v)) === "rejected") add(p.ts, "rejected", "info", String(p.v));
+
+  /* không dùng Math.max(...mảng): 24 giờ dữ liệu (~150 000 điểm) làm tràn ngăn xếp */
+  let last = 0;
+  for (const arr of Object.values(raw)) for (const p of arr) if (Number(p.ts) > last) last = Number(p.ts);
+  /* id gắn với mẫu dữ liệu cuối cùng (không gắn với giờ hiện tại), để một lần mất kết nối
+   * chỉ sinh một sự cố dù trang làm mới bao nhiêu lần */
+  if (last && opts.now - last > opts.offlineS * 1000)
+    add(last, "offline", "warning", `Thiết bị ngừng gửi dữ liệu hơn ${Math.round(opts.offlineS / 60)} phút`);
+
+  return out.sort((a, b) => b.ts - a.ts);
+}
+
+/* V04: tình trạng đang diễn ra ngay từ đầu khoảng dữ liệu (bắt đầu trước đó, không rõ lúc nào) */
+function ongoingAtStart(raw, opts) {
+  const first = k => { const s = series(raw, k); return s.length ? s[0] : null; };
+  const out = [], st = first("state"), t = first("temperature"), f = first("faults"), n = first("node2_online");
+  if (st && st.v === "FIRE") out.push("Báo cháy");
+  if (st && st.v === "PRE_ALARM") out.push("Cảnh báo sớm");
+  if (t && t.v > 35) out.push("Nhiệt độ cao");
+  if (f && f.v > 0) out.push("Lỗi cảm biến");
+  if (n && n.v === false) out.push("Mất Node 2");
+  return out;
+}
+
+/* V05: tải đủ dữ liệu của khoảng [startTs, endTs] bằng phân trang.
+ * get(keys, startTs, endTs, limit) trả {key: [{ts, value}]} mới nhất trước (như API CoreIOT,
+ * limit tính riêng cho từng khóa). Khóa nào trả đủ limit điểm thì tải tiếp trang cũ hơn.
+ * Mỗi khóa tối đa maxPoints điểm; vượt thì dừng và báo coveredFrom (khoảng thật sự đã tải). */
+async function fetchSeries(get, keys, startTs, endTs, pageLimit = 5000, maxPoints = 60000) {
+  const raw = {};
+  let calls = 0, coveredFrom = startTs;
+  const first = await get(keys, startTs, endTs, pageLimit);
+  calls++;
+  for (const k of keys) {
+    raw[k] = (first && first[k]) ? first[k].slice() : [];
+    let page = raw[k].length;
+    while (page >= pageLimit) {
+      let oldest = Infinity;
+      for (let i = raw[k].length - page; i < raw[k].length; i++) oldest = Math.min(oldest, Number(raw[k][i].ts));
+      if (oldest <= startTs) break;
+      if (raw[k].length >= maxPoints) { coveredFrom = Math.max(coveredFrom, oldest); break; }
+      const more = await get([k], startTs, oldest - 1, pageLimit);
+      calls++;
+      const arr = (more && more[k]) || [];
+      raw[k].push(...arr);
+      page = arr.length;
+    }
+  }
+  return {raw, calls, coveredFrom, truncated: coveredFrom > startTs};
+}
+
+/* Gộp dữ liệu tải thêm vào bộ đệm: bỏ trùng theo ts, bỏ điểm cũ hơn startTs, mới nhất trước */
+function mergeRaw(base, add, startTs) {
+  const out = {};
+  for (const k of new Set([...Object.keys(base || {}), ...Object.keys(add || {})])) {
+    const m = new Map();
+    for (const p of [...((base || {})[k] || []), ...((add || {})[k] || [])])
+      if (Number(p.ts) >= startTs) m.set(Number(p.ts), p);
+    out[k] = [...m.values()].sort((a, b) => Number(b.ts) - Number(a.ts));
+  }
+  return out;
+}
+// </pure>
+
+const KEYS = "event,state,temperature,faults,fault_names,node2_online,vacant_s,outlet,fan,lamp,fw_state,fw_error";
+const STORE = "n06_incidents_v1", SEEN = "n06_seen_v1";
+const $ = id => document.getElementById(id);
+const demo = new URLSearchParams(location.search).has("demo");
+let jwt = sessionStorage.getItem("n06_jwt") || "";
+let filter = new Set(Object.keys(CATS).concat("other"));
+let lastEvents = [];
+let timer;
+
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+for (const k of ["host", "user", "ids"]) { const v = localStorage.getItem("n06_" + k); if (v) $(k).value = v; }
+
+function status(msg, err) { $("status").textContent = msg; $("status").className = err ? "err" : ""; }
+const fmtTime = ts => new Date(ts).toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+const fmtDay = ts => new Date(ts).toLocaleDateString("vi-VN", {weekday: "long", day: "numeric", month: "numeric"});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+async function api(path, opt = {}) {
+  const r = await fetch($("host").value.replace(/\/$/, "") + path, {
+    ...opt, headers: {"Content-Type": "application/json", ...(jwt ? {"X-Authorization": "Bearer " + jwt} : {}), ...(opt.headers || {})},
+  });
+  if (r.status === 401) { jwt = ""; sessionStorage.removeItem("n06_jwt"); throw new Error("Phiên đăng nhập hết hạn, đăng nhập lại."); }
+  if (!r.ok) throw new Error(`${path.split("?")[0]}: HTTP ${r.status}`);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  for (const k of ["host", "user", "ids"]) localStorage.setItem("n06_" + k, $(k).value);
+  if (demo) return refresh();
+  try {
+    status("Đang đăng nhập…");
+    const pasted = $("jwtin").value.trim().replace(/^Bearer\s+/i, "");
+    if (pasted) {
+      /* Tài khoản đăng nhập bằng Google (OAuth2) không có mật khẩu: dùng JWT copy từ trang Hồ sơ của CoreIOT */
+      jwt = pasted;
+      await api("/api/auth/user");          /* kiểm tra token còn hạn; 401 -> báo đăng nhập lại */
+    } else {
+      jwt = (await api("/api/auth/login", {method: "POST", body: JSON.stringify({username: $("user").value, password: $("pass").value})})).token;
+    }
+    sessionStorage.setItem("n06_jwt", jwt);
+    $("pass").value = ""; $("jwtin").value = "";
+    refresh();
+  } catch (err) {
+    status(err.message === "Failed to fetch" ? "Không gọi được máy chủ (sai địa chỉ hoặc bị chặn CORS)." : err.message, true);
+  }
+};
+
+/* Bộ đệm theo thiết bị: lần đầu tải đủ khoảng (phân trang), các lần sau chỉ tải phần mới (V05) */
+const cache = {};
+const OVERLAP_MS = 30000;   /* tải lại 30 s gần nhất để không sót điểm đến trễ; mergeRaw bỏ trùng */
+
+async function fetchDevice(id, startTs, endTs) {
+  if (demo) { const d = demoData(id); return {...d, coveredFrom: startTs, truncated: false, points: 0}; }
+  const get = (keys, s, e, limit) => api(`/api/plugins/telemetry/DEVICE/${id}/values/timeseries?keys=${keys.join(",")}` +
+    `&startTs=${s}&endTs=${e}&limit=${limit}&agg=NONE&orderBy=DESC`);
+  const keys = KEYS.split(",");
+  let c = cache[id];
+  if (!c || c.startTs > startTs || c.range !== $("range").value) {
+    const dev = await api(`/api/device/${id}`);
+    const r = await fetchSeries(get, keys, startTs, endTs);
+    c = cache[id] = {name: dev.name, range: $("range").value, startTs, lastTs: endTs, raw: r.raw, coveredFrom: r.coveredFrom, truncated: r.truncated};
+  } else {
+    const r = await fetchSeries(get, keys, Math.max(startTs, c.lastTs - OVERLAP_MS), endTs);
+    c.raw = mergeRaw(c.raw, r.raw, startTs);
+    c.startTs = startTs; c.lastTs = endTs;
+    if (!c.truncated) c.coveredFrom = startTs;
+  }
+  let alarms = [];
+  try { alarms = (await api(`/api/alarm/DEVICE/${id}?pageSize=10&page=0&sortProperty=createdTime&sortOrder=DESC`)).data || []; } catch {}
+  const points = Object.values(c.raw).reduce((n, a) => n + a.length, 0);
+  return {dev: {id, name: c.name}, raw: c.raw, alarms, coveredFrom: c.coveredFrom, truncated: c.truncated, points};
+}
+
+async function writeBack(inc) {
+  if (demo || !$("writeback").checked) return;
+  await api(`/api/plugins/telemetry/DEVICE/${inc.deviceId}/timeseries/ANY`, {
+    method: "POST", body: JSON.stringify({ts: inc.ts, values: {incident: `${inc.type}: ${inc.text}`, incident_severity: inc.severity}}),
+  });
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  const ids = $("ids").value.split(",").map(s => s.trim()).filter(Boolean);
+  if (!ids.length) return status("Nhập ít nhất một Device ID.", true);
+  if (!jwt && !demo) return status("Đăng nhập để tải dữ liệu.");
+  const now = Date.now(), start = now - Number($("range").value) * 1000;
+  try {
+    status("Đang tải…");
+    const results = await Promise.all(ids.map(id => fetchDevice(id, start, now)));
+    const stored = load(STORE, {});
+    const opts = {vacantLimitS: Number($("vacmin").value || 30) * 60, now, offlineS: 120};
+    let fresh = 0;
+    for (const {dev, raw} of results)
+      for (const inc of detect(dev, raw, opts))
+        if (!stored[inc.id]) { stored[inc.id] = inc; fresh++; writeBack(inc).catch(() => status("Không ghi được sự cố lên CoreIOT (kiểm tra quyền).", true)); }
+    save(STORE, stored);
+
+    lastEvents = results.flatMap(({dev, raw}) => series(raw, "event").map(p => ({ts: p.ts, device: dev.name, text: String(p.v), cat: classify(String(p.v))})))
+      .sort((a, b) => b.ts - a.ts);
+    renderAlarms(results);
+    renderIncidents(stored, start);
+    renderEvents();
+    /* V05: ghi rõ khoảng dữ liệu thật sự đã tải */
+    const from = Math.max(...results.map(r => r.coveredFrom || start));
+    const pts = results.reduce((n, r) => n + (r.points || 0), 0);
+    const cover = results.some(r => r.truncated)
+      ? `Chỉ tải được dữ liệu từ ${fmtDay(from)} ${fmtTime(from)} (giới hạn số điểm), không đủ khoảng đã chọn.`
+      : `Dữ liệu từ ${fmtDay(start)} ${fmtTime(start)}${pts ? ` (${pts} điểm)` : ""}.`;
+    const ongoing = results.flatMap(r => ongoingAtStart(r.raw, opts).map(x => `${x} (${r.dev.name})`));
+    status(`Cập nhật lúc ${fmtTime(now)}. ${cover} ${fresh ? fresh + " sự cố mới được ghi lại." : "Không có sự cố mới."}` +
+      (ongoing.length ? ` Đang diễn ra từ trước khoảng này: ${ongoing.join(", ")}.` : ""));
+    timer = setTimeout(refresh, 10000);
+  } catch (err) {
+    status(err.message, true);
+  }
+}
+
+function renderAlarms(results) {
+  const act = results.flatMap(({dev, alarms}) => alarms.filter(a => /ACTIVE/.test(a.status)).map(a => ({...a, device: dev.name})));
+  $("alarms").innerHTML = act.map(a => `<li><b>${esc(a.type)}</b> (${esc(a.severity)}) tại ${esc(a.device)}, từ ${fmtTime(a.createdTime)}</li>`).join("");
+}
+
+function renderIncidents(stored, start) {
+  const seen = new Set(load(SEEN, []));
+  const list = Object.values(stored).filter(i => i.ts >= start).sort((a, b) => b.ts - a.ts);
+  const crit = list.filter(i => i.severity === "critical").length;
+  $("inc-sum").textContent = list.length
+    ? `${list.length} sự cố trong khoảng đã chọn, ${crit} nghiêm trọng, ${list.filter(i => !seen.has(i.id)).length} chưa xem.`
+    : "Không có sự cố nào trong khoảng đã chọn.";
+  $("incidents").innerHTML = list.map(i => `
+    <li class="inc ${i.severity}${seen.has(i.id) ? " seen" : ""}">
+      <b>${esc(i.text)}</b>
+      <span class="meta">${esc(i.device)}, ${fmtDay(i.ts)} ${fmtTime(i.ts)}</span>
+      ${seen.has(i.id) ? "" : `<button class="ghost" data-seen="${esc(i.id)}">Đánh dấu đã xem</button>`}
+    </li>`).join("");
+}
+
+$("incidents").onclick = e => {
+  const id = e.target.dataset.seen;
+  if (!id) return;
+  save(SEEN, [...new Set(load(SEEN, [])).add(id)]);
+  renderIncidents(load(STORE, {}), Date.now() - Number($("range").value) * 1000);
+};
+
+function renderChips() {
+  $("chips").innerHTML = Object.entries(CATS).concat([["other", {label: "Khác"}]])
+    .map(([k, c]) => `<button type="button" data-cat="${k}" aria-pressed="${filter.has(k)}">${c.label}</button>`).join("");
+}
+$("chips").onclick = e => {
+  const k = e.target.dataset.cat;
+  if (!k) return;
+  filter.has(k) ? filter.delete(k) : filter.add(k);
+  renderChips(); renderEvents();
+};
+
+function renderEvents() {
+  const evs = lastEvents.filter(e => filter.has(e.cat));
+  if (!evs.length) { $("events").innerHTML = `<li class="empty">Không có sự kiện nào khớp bộ lọc.</li>`; return; }
+  let day = "", html = "";
+  for (const e of evs) {
+    const d = fmtDay(e.ts);
+    if (d !== day) { html += `<li class="day">${d}</li>`; day = d; }
+    html += `<li class="ev ${e.cat}"><time>${fmtTime(e.ts)}</time><span><span class="tag">${CATS[e.cat]?.label || "Khác"}</span>${esc(e.device)}: ${esc(e.text)}</span></li>`;
+  }
+  $("events").innerHTML = html;
+}
+
+$("range").onchange = () => { for (const k in cache) delete cache[k]; refresh(); };
+$("vacmin").onchange = refresh;
+$("csv").onclick = () => {
+  const rows = [["thoi_gian", "thiet_bi", "loai", "muc_do", "noi_dung"]]
+    .concat(Object.values(load(STORE, {})).sort((a, b) => a.ts - b.ts).map(i => [new Date(i.ts).toISOString(), i.device, i.type, i.severity, i.text]));
+  const csv = "\ufeff" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(new Blob([csv], {type: "text/csv"})), download: "su-co-phong-ktx.csv"});
+  a.click();
+};
+$("clear").onclick = () => { if (confirm("Xóa toàn bộ sự cố đã lưu trên trình duyệt này?")) { localStorage.removeItem(STORE); localStorage.removeItem(SEEN); refresh(); } };
+
+/* Dữ liệu mẫu để xem giao diện khi chưa có CoreIOT: ?demo=1 */
+/* Mốc thời gian của dữ liệu mẫu cố định từ lúc mở trang, để mỗi lần làm mới
+ * không sinh ra bộ sự cố mới với dấu thời gian khác */
+const DEMO_END = Math.floor(Date.now() / 60000) * 60000;
+function demoData(id) {
+  const end = DEMO_END;
+  const raw = {}, put = (k, ts, v) => (raw[k] ||= []).push({ts, value: String(v)});
+  const t = n => end - n * 60000;
+  [[200, "Wi-Fi: 192.168.1.23, kênh 6"], [199, "MQTT: đã kết nối CoreIOT"], [190, "web: fan = 1"], [150, "LỖI cảm biến DHT20: doc loi (ma -3)"],
+   [149, "Cảm biến DHT20 hoạt động lại"], [95, "RuleChain: tắt toàn bộ thiết bị"], [42, "[test] giả lập nhiệt +30.0 C"],
+   [42, "Trạng thái phòng: FIRE (heat_absolute) T=58.4 L=1820"], [42, "Đã ngắt ổ cắm, tắt quạt, cửa sổ 100%: 38 ms sau phát hiện"],
+   [41, "Từ chối outlet=1 từ CoreIOT: đang báo cháy"], [38, "Remote IR: xác nhận cảnh báo tại chỗ"], [38, "Trạng thái phòng: NORMAL (local_ack) T=29.0 L=1800"],
+   [20, "OTA: có firmware smartroom-node1 1.0.1 (991232 byte, SHA256)"], [19, "OTA lỗi: checksum_mismatch, vẫn chạy 1.0.0"]]
+    .forEach(([m, s]) => put("event", t(m), s));
+  for (let m = 240; m >= 0; m -= 1) {
+    const fire = m <= 42 && m > 38;
+    put("temperature", t(m), fire ? 58.4 : (29 + Math.sin(m / 20)).toFixed(1));
+    put("state", t(m), fire ? "FIRE" : "NORMAL");
+    put("faults", t(m), m <= 150 && m > 149 ? 1 : 0);
+    put("fault_names", t(m), m <= 150 && m > 149 ? "DHT20" : "-");
+    put("vacant_s", t(m), m > 95 && m < 140 ? (140 - m) * 60 : 0);
+    put("outlet", t(m), !(m <= 95 || fire)); put("fan", t(m), m < 190 && m > 95); put("lamp", t(m), false);
+    put("node2_online", t(m), !(m < 70 && m > 65));
+  }
+  put("fw_state", t(19), "FAILED"); put("fw_error", t(19), "checksum_mismatch");
+  Object.values(raw).forEach(a => a.reverse());
+  return {dev: {id, name: id}, raw, alarms: [{type: "Sensor fault", severity: "WARNING", status: "CLEARED_UNACK", createdTime: t(150)}]};
+}
+
+renderChips();
+if (demo) { $("demo").style.display = "block"; if (!$("ids").value) $("ids").value = "Phong-A101 (mẫu)"; refresh(); }
+else if (jwt && $("ids").value) refresh();
+</script>
+</body>
+</html>
