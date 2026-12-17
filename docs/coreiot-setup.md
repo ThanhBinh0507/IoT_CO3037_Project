@@ -1,6 +1,6 @@
 # Thiết lập CoreIOT
 
-Tài liệu này đi qua phần nền tảng: device profile và dashboard (T11), RuleChain (T12), notification (T13), OTA (T14). Giao diện CoreIOT dựa trên ThingsBoard; tên menu có thể khác đôi chút theo phiên bản. Sau khi làm xong, export cấu hình vào thư mục [`coreiot/`](../coreiot/README.md) làm minh chứng.
+Tài liệu này đi qua phần nền tảng: device profile và dashboard (T11), RuleChain (T12), notification (T13, đã cấu hình, không đăng ký điểm), OTA (T14). Giao diện CoreIOT dựa trên ThingsBoard; tên menu có thể khác đôi chút theo phiên bản. Sau khi làm xong, export cấu hình vào thư mục [`coreiot/`](../coreiot/README.md) làm minh chứng.
 
 ## 1. Device profile và device
 
@@ -117,7 +117,7 @@ Script filter cho nhiệt độ cần kiểm tra khóa tồn tại: `return msg.
 
 Trong *Create alarm*, bật **Use message alarm data** hoặc thêm details script trả về `{temperature: msg.temperature, cause: msg.cause}` để notification có số liệu.
 
-## 4. Notification (T13)
+## 4. Notification (T13, đã cấu hình, không đăng ký điểm)
 
 **Notification center → Rules → +**:
 

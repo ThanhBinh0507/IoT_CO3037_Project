@@ -117,9 +117,9 @@ Theo thang điểm của thông báo BTL: `min(8; Σ công nghệ) + báo cáo (
 | T07 | Webserver trên thiết bị | Trang web có đăng nhập trên Node 1 (`http://smartroom.local`): số đo, điều khiển, nhật ký; chạy khi mất Internet | 1.0 |
 | T11 | Template, dashboard | Device profile `KTX_Room` dùng chung cho nhiều phòng; dashboard "Phòng KTX" (cảm biến, công tắc RPC, cửa sổ, liên kết Node 2, biểu đồ, alarm, nhật ký) | 1.0 |
 | T12 | RuleChain | Tạo/xóa alarm Fire, High temperature, Sensor fault; gửi RPC `allOff` khi phòng trống quá `vacant_off_s` | 1.0 |
-| T13 | Notification | Thông báo khi có alarm Fire, High temperature, Sensor fault | 0.5 |
+| T13 | Notification | Đã cấu hình (thông báo khi có alarm Fire, High temperature, Sensor fault), **không đăng ký điểm** | — |
 | T14 | OTA | Nhận firmware từ CoreIOT, tải theo luồng, kiểm SHA-256 trước khi chuyển phân vùng, hoãn khi đang báo cháy | 2.0 |
-| | **Tổng công nghệ** | | **8.5 → tính 8** |
+| | **Tổng công nghệ** | | **8** |
 | N06 | Dashboard riêng phát hiện và ghi nhận sự kiện | `n06-dashboard/`: đọc telemetry và alarm từ CoreIOT, tự phát hiện sự cố, lưu, xuất CSV, ghi ngược `incident` lên CoreIOT | +1.0 |
 
 Không làm: T01 (Tasmota), T02 (kit không có RS485), T04/T05 (TinyML), T08/T09/T10/T15 (gateway).
@@ -139,7 +139,7 @@ Không làm: T01 (Tasmota), T02 (kit không có RS485), T04/T05 (TinyML), T08/T0
 | F07 | Trang web trên Node 1, có đăng nhập, chạy khi mất Internet | Node 1 | T07 |
 | F08 | Dashboard dùng chung cho nhiều phòng (Phong_A101 là kit thật, Phong_A102 là phòng giả lập) | CoreIOT | T11 |
 | F09 | RuleChain: phòng trống quá lâu mà thiết bị còn bật thì gửi `allOff`; tạo/xóa alarm | CoreIOT | T12 |
-| F10 | Thông báo khi cháy, nhiệt > 35 °C, cảm biến lỗi | CoreIOT | T13 |
+| F10 | Thông báo khi cháy, nhiệt > 35 °C, cảm biến lỗi | CoreIOT | — (T13 đã cấu hình, không đăng ký điểm) |
 | F11 | Cập nhật firmware OTA, kiểm SHA-256, từ chối khi đang báo cháy | Node 1 | T14 |
 | F12 | Trang "Nhật ký sự cố": tự phát hiện cháy, nhiệt tăng nhanh, lỗi cảm biến, quên tắt thiết bị, OTA lỗi, mất kết nối…; lưu và xuất CSV | Trình duyệt | N06 |
 
@@ -321,7 +321,7 @@ Kiểm thử trên kit (Chương 4) bằng các script trong [`test/hil/`](test/
 | ESP-NOW (T06) | ✅ | 100 % gói ở bản `BLE_ENABLE=0`; chỉ ~9 % khi chạy chung BLE (xem Hạn chế) |
 | Webserver (T07) | ✅ | |
 | RuleChain, alarm (T12) | ✅ | |
-| Notification (T13) | ✅ | |
+| Notification (T13) | — | Đã cấu hình, không đăng ký điểm |
 | OTA (T14) | ✅ | 1.0.1 → 1.0.2 qua CoreIOT, kiểm SHA-256 |
 | Nhật ký sự cố (N06) | ✅ | Đăng nhập bằng JWT, dữ liệu thật |
 | Số đo Chương 4 trên kit | ⏳ | Script đã có trong `test/hil/` |

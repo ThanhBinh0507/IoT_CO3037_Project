@@ -153,19 +153,19 @@ pio run -d node1_room_controller -e yolo_uno_test -t upload --upload-port /dev/t
 
 ---
 
-## Đoạn 6. T12 + T13: RuleChain và thông báo (khoảng 2 phút 30 s)
+## Đoạn 6. T12: RuleChain (khoảng 2 phút 30 s)
 
 ### 6a. Sơ đồ RuleChain
 1. Hiện chữ "T12 – RuleChain".
 2. Mở **Rule chains → KTX_Room**. Rê chuột lần lượt qua các node: *Phân loại cảnh báo* → *create alarm* (Fire, High temperature, Sensor fault); *Phòng trống quá lâu* → *Tạo lệnh allOff* → *Gửi allOff*.
 
-### 6b. Báo cháy tạo alarm (T12) và thông báo (T13)
+### 6b. Báo cháy tạo alarm (T12)
 1. Gõ `sim heat 30` ở Node 1.
 2. Quay lần lượt:
    - Kit: relay ngắt, quạt tắt, servo mở cửa sổ, LED nháy, LCD báo cháy kèm chữ SIM, buzzer Yolo:Bit kêu.
    - Dashboard: thẻ đỏ "CÓ CHÁY SIM", công tắc Quạt tự gạt về Tắt.
    - Tab **Alarms**: có **Fire (Critical)** và **High temperature (Major)**.
-   - Hiện chữ "T13 – Notification". Bấm **chuông thông báo** (số trên chuông tăng), mở thông báo Fire.
+   - (Tùy chọn) Bấm **chuông thông báo** để thấy thông báo Fire. Notification (T13) đã cấu hình, không đăng ký điểm, nên không cần chú thích mã T13 trên màn hình.
 3. **Khóa liên động (F04):** gạt Quạt trên dashboard → công tắc tự bật lại, log Node 1 ghi `Từ chối fan=1 từ CoreIOT: đang báo cháy`.
 4. **Xác nhận tại chỗ:** gõ `sim off`, giữ nút **BOOT 1,5 s**. Thẻ về xanh, buzzer tắt. Trên tab Alarms, Fire chuyển sang **Cleared**.
 
@@ -251,7 +251,7 @@ pio run -d node1_room_controller -e yolo_uno_test -t upload --upload-port /dev/t
    2:00 T06 ESP-NOW
    3:30 T07 Webserver
    4:30 T11 Dashboard
-   6:00 T12 RuleChain + T13 Notification
+   6:00 T12 RuleChain
    9:00 T14 OTA
    11:00 Watchdog
    12:00 N06 Nhật ký sự cố
@@ -263,7 +263,7 @@ pio run -d node1_room_controller -e yolo_uno_test -t upload --upload-port /dev/t
    |---|---|---|---|
    | T03 | Có | Mục 3.3 | Video `youtu.be/<id>?t=45`; Hình 3.x; `node1_room_controller/src/ble_link.cpp` |
 
-   Làm tương tự cho T06, T07, T11, T12, T13, T14. Các dòng T01, T02, T04, T05, T08, T09, T10, T15 ghi **Không**.
+   Làm tương tự cho T06, T07, T11, T12, T14. Dòng **T13 ghi Không** (notification đã cấu hình, không đăng ký điểm). Các dòng T01, T02, T04, T05, T08, T09, T10, T15 cũng ghi **Không**. Tổng công nghệ đăng ký: 8.
 4. **Bảng B:** N06 ghi **Có**, các dòng khác ghi **Không**.
 5. Mục **Thông tin nộp bài → Video demo**: link video đầy đủ.
 6. Mở thử từng link có mốc thời gian trong **cửa sổ ẩn danh**, kiểm tra nhảy đúng chỗ và người không đăng nhập vẫn xem được.

@@ -201,7 +201,7 @@ Mỗi bước nên quay video kèm màn hình Serial/dashboard để làm minh c
 | 12 | T07 web local | Trình duyệt cùng Wi-Fi mở `http://smartroom.local` (hoặc IP), đăng nhập | Thấy số đo, bật/tắt thiết bị; rút dây WAN router vẫn dùng được | video, `web_tc.py` |
 | 13 | T11 dashboard | Dashboard "Phòng KTX", chọn Phong_A101 | Thẻ trạng thái + switch Quạt/Ổ cắm điều khiển được kit thật | video |
 | 14 | T12 RuleChain | Bật quạt; đứng ngoài tầm PIR > `vacant_off_s` (60 s khi thử) | Nhật ký `RuleChain: tắt toàn bộ thiết bị`; quạt tắt | video |
-| 15 | T13 notification | Bước 3 trên kit thật | Chuông CoreIOT có thông báo Fire, High temperature | ảnh |
+| 15 | Notification (T13, đã cấu hình, không đăng ký điểm) | Bước 3 trên kit thật | Chuông CoreIOT có thông báo Fire, High temperature | không bắt buộc |
 | 16 | T14 OTA | Mục 6.4 | Kit tải, kiểm SHA-256, khởi động vào 1.0.1 | video |
 | 17 | N06 | Mở `n06-dashboard/index.html`, đăng nhập CoreIOT | Các sự cố ở bước 3, 7, 10 xuất hiện đúng nhóm | ảnh |
 

@@ -22,15 +22,16 @@ Bảng yếu tố liên quan tới dự án này:
 
 | Mã | Yếu tố | Điểm | Dự án đăng ký? |
 |---|---|---|---|
+| T03 | Cảm biến kết nối BLE với thiết bị khác | 1.5 | Có (thêm 04/12/2026) |
 | T06 | ESP-NOW | 1.5 | Có |
 | T07 | Webserver trên thiết bị (tự hiện thực) | 1.0 | Có |
 | T11 | Template, dashboard, giám sát + điều khiển từ xa | 1.0 | Có (rủi ro) |
 | T12 | RuleChain | 1.0 | Có |
-| T13 | Notification khi vượt ngưỡng | 0.5 | Có |
+| T13 | Notification khi vượt ngưỡng | 0.5 | Không (đã cấu hình, không đăng ký điểm) |
 | T14 | OTA firmware | 2.0 | Có (rủi ro, có lỗi) |
 | N06 | Dashboard thiết kế riêng, detect + record sự kiện | 1.0 (cộng) | Dự phòng |
 
-Tổng đăng ký 7.0/8 → biên an toàn chỉ 1.0. T11 và T14 bị chấm một phần là tụt điểm.
+Tổng đăng ký 8/8: T03 1.5 + T06 1.5 + T07 1.0 + T11 1.0 + T12 1.0 + T14 2.0. Không còn biên an toàn: yếu tố nào bị chấm một phần là tụt điểm. (Ban đầu 7.0/8 khi chưa có T03 và còn tính T13.)
 
 ### 0.2 Kiến trúc hiện tại
 
