@@ -389,7 +389,7 @@ def v09_dark(n, rep):
     st = n.status()
     raw = st["light"] if st else -1
     m, _ = n.wait(r"LỖI cảm biến LIGHT", 15, i)
-    rep.check("V09", "phòng tối không bị coi là cảm biến ánh sáng lỗi", m is None, raw, "ADC", known="V09")
+    rep.check("V09", "phòng tối không bị coi là cảm biến ánh sáng lỗi", m is None, raw, "ADC")
     input("Bỏ che cảm biến, nhấn Enter... ")
     n.to_normal()
 

@@ -2,6 +2,7 @@
 #include "watchdog.h"
 #include <Wire.h>
 #include <DHT20.h>
+#include "light_health.h"
 
 static DHT20 dht(&Wire);
 
@@ -46,7 +47,7 @@ void climate_task(void *)
 
 void light_task(void *)
 {
-  uint16_t stuck = 0;
+  LightHealth health;
   analogReadResolution(12);
 
   for (;;) {
@@ -54,10 +55,10 @@ void light_task(void *)
     int raw = analogRead(PIN_LIGHT);
     int v = LIGHT_INVERT ? 4095 - raw : raw;
 
-    /* Dây tuột hoặc cảm biến hỏng thường cho giá trị dính 0 hoặc 4095 */
-    stuck = (raw <= 5 || raw >= 4090) ? stuck + 1 : 0;
-    bool ok = stuck < 50;   /* 50 mẫu x 200 ms = 10 s */
-    fault_report(FB_LIGHT, !ok, "gia tri dinh bien 10 s");
+    /* V09: phòng tối (giá trị phía tối) là số đo hợp lệ, không phải lỗi.
+     * Chỉ coi là hỏng khi dính trần phía sáng liên tục 60 s (xem light_health.h). */
+    bool ok = light_health_step(health, raw, LIGHT_INVERT);
+    fault_report(FB_LIGHT, !ok, "dinh tran sang 60 s");
 
     v = constrain(v + g_sim_light, 0, 4095);
     DATA_LOCK();

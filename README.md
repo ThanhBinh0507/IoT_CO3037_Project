@@ -71,7 +71,7 @@ flowchart LR
 - **Lõi an toàn tách khỏi mạng.** Đọc cảm biến, quyết định và chấp hành chạy trên core 1 với ưu tiên cao. Wi-Fi, MQTT, BLE, OTA và web chạy trên core 0. Mạng chậm hay mất không làm chậm việc phát hiện cháy.
 - **Báo cháy được chốt.** Chỉ xác nhận tại chỗ (giữ nút BOOT 1,5 s, phím OK trên remote IR, hoặc lệnh `ack` qua cáp USB) mới tắt được báo cháy. Dashboard, web, RuleChain và RPC đều bị khóa liên động trong lúc cháy.
 - **Không mất trạng thái khi reset.** Trạng thái báo cháy lưu trong RTC RAM. Watchdog reset chip giữa lúc đang cháy thì Node 1 khôi phục ngay trạng thái FIRE.
-- **Cảm biến hỏng thì nhạy hơn, không kém đi.** Cảm biến ánh sáng lỗi thì chỉ cần nhiệt tăng nhanh là báo cháy. DHT20 hỏng giữa lúc đang có dấu hiệu ánh sáng thì cũng báo cháy.
+- **Cảm biến hỏng thì nhạy hơn, không kém đi.** Cảm biến ánh sáng lỗi (dính trần phía sáng 60 s) thì chỉ cần nhiệt tăng nhanh là báo cháy. DHT20 hỏng giữa lúc đang có dấu hiệu ánh sáng thì cũng báo cháy. Phòng tối là số đo hợp lệ, không bị coi là lỗi.
 - **Hai đường tới Node 2.** BLE và ESP-NOW chở cùng một gói tin. Node 2 chỉ bị coi là mất khi cả hai đường cùng im lặng.
 - **Logic phát hiện cháy là C++ thuần** (`fire_logic.cpp`), nhận thời gian làm tham số, nên chạy được unit test trên máy tính và dùng lại trong Node 1 ảo.
 
@@ -117,9 +117,9 @@ Theo thang điểm của thông báo BTL: `min(8; Σ công nghệ) + báo cáo (
 | T07 | Webserver trên thiết bị | Trang web có đăng nhập trên Node 1 (`http://smartroom.local`): số đo, điều khiển, nhật ký; chạy khi mất Internet | 1.0 |
 | T11 | Template, dashboard | Device profile `KTX_Room` dùng chung cho nhiều phòng; dashboard "Phòng KTX" (cảm biến, công tắc RPC, cửa sổ, liên kết Node 2, biểu đồ, alarm, nhật ký) | 1.0 |
 | T12 | RuleChain | Tạo/xóa alarm Fire, High temperature, Sensor fault; gửi RPC `allOff` khi phòng trống quá `vacant_off_s` | 1.0 |
-| T13 | Notification | Thông báo khi có alarm Fire, High temperature, Sensor fault | 0.5 |
+| T13 | Notification | Đã cấu hình (thông báo khi có alarm Fire, High temperature, Sensor fault), **không đăng ký điểm** | — |
 | T14 | OTA | Nhận firmware từ CoreIOT, tải theo luồng, kiểm SHA-256 trước khi chuyển phân vùng, hoãn khi đang báo cháy | 2.0 |
-| | **Tổng công nghệ** | | **8.5 → tính 8** |
+| | **Tổng công nghệ** | | **8** |
 | N06 | Dashboard riêng phát hiện và ghi nhận sự kiện | `n06-dashboard/`: đọc telemetry và alarm từ CoreIOT, tự phát hiện sự cố, lưu, xuất CSV, ghi ngược `incident` lên CoreIOT | +1.0 |
 
 Không làm: T01 (Tasmota), T02 (kit không có RS485), T04/T05 (TinyML), T08/T09/T10/T15 (gateway).
@@ -139,7 +139,7 @@ Không làm: T01 (Tasmota), T02 (kit không có RS485), T04/T05 (TinyML), T08/T0
 | F07 | Trang web trên Node 1, có đăng nhập, chạy khi mất Internet | Node 1 | T07 |
 | F08 | Dashboard dùng chung cho nhiều phòng (Phong_A101 là kit thật, Phong_A102 là phòng giả lập) | CoreIOT | T11 |
 | F09 | RuleChain: phòng trống quá lâu mà thiết bị còn bật thì gửi `allOff`; tạo/xóa alarm | CoreIOT | T12 |
-| F10 | Thông báo khi cháy, nhiệt > 35 °C, cảm biến lỗi | CoreIOT | T13 |
+| F10 | Thông báo khi cháy, nhiệt > 35 °C, cảm biến lỗi | CoreIOT | — (T13 đã cấu hình, không đăng ký điểm) |
 | F11 | Cập nhật firmware OTA, kiểm SHA-256, từ chối khi đang báo cháy | Node 1 | T14 |
 | F12 | Trang "Nhật ký sự cố": tự phát hiện cháy, nhiệt tăng nhanh, lỗi cảm biến, quên tắt thiết bị, OTA lỗi, mất kết nối…; lưu và xuất CSV | Trình duyệt | N06 |
 
@@ -160,7 +160,7 @@ Mỗi cổng Grove mang hai chân; module dùng **dây vàng**, tức chân ghi 
 | Cảm biến ánh sáng | `A1-A0` | A0 | 1 | `PIN_LIGHT` |
 | Quạt (qua USB đóng ngắt) | `D4-D3` | D3 | 6 | `PIN_FAN` |
 | Relay (ổ cắm) | `D6-D5` | D5 | 8 | `PIN_OUTLET` |
-| Servo MG90 (cửa sổ) | hàng G-V-S cạnh D7 | D7 | 10 | `PIN_SERVO` |
+| Servo MG90 (cửa sổ) | hàng G-V-S cạnh D11 | D11 | 38 | `PIN_SERVO` |
 | 4 LED RGB | `D10-D9` | D9 | 18 | `PIN_RGB_LEDS` |
 | Mắt đọc IR | `A3-A2` | A2 | 3 | `PIN_IR_RX` |
 | Nút xác nhận | nút **BOOT** có sẵn | — | 0 | `PIN_ACK_BUTTON` |
@@ -299,8 +299,9 @@ python3 test/batch_check.py all
 | `fire_logic` + `fire_logic_ext` | Logic phát hiện cháy: ngưỡng, xác nhận chéo, học đèn, cảm biến hỏng, khôi phục sau reset | 9 + 44 đạt |
 | `app_logic` | Khóa liên động, thời gian phòng trống, RTC RAM, nhật ký, gói PIR qua hai đường | 44 đạt |
 | `room_link`, `room_ble` | Gói ESP-NOW/BLE, lọc mã phòng, gói quảng bá BLE, fuzz | 19 + 16 đạt |
+| `light_health` | Phòng tối không bị coi là cảm biến hỏng (V09); chỉ dính trần phía sáng 60 s mới là lỗi | 14 đạt |
 | `wokwi_dht20` | Custom chip DHT20 của Wokwi với thư viện DHT20 thật | 14 đạt |
-| `static_checks.py` | 56 bất biến an toàn và cấu hình (chân, watchdog, khóa liên động, BLE, phân vùng…) | 56 đạt, 5 mục đã biết |
+| `static_checks.py` | Bất biến an toàn và cấu hình (chân, watchdog, khóa liên động, BLE, phân vùng, sơ đồ Wokwi khớp `config.h`…) | Không lỗi; 4 mục đã biết (V11, V15, V18, V20) |
 | `sim_room`, `n06`, `n06_ext` | Phòng giả lập, logic phát hiện sự cố của N06 | 19 + 35 đạt |
 | `tools/test_virtual_node1.py` | Node 1 ảo với broker MQTT: cháy, khóa liên động, OTA, watchdog, chuyển đường BLE/ESP-NOW | 40/40 |
 
@@ -320,7 +321,7 @@ Kiểm thử trên kit (Chương 4) bằng các script trong [`test/hil/`](test/
 | ESP-NOW (T06) | ✅ | 100 % gói ở bản `BLE_ENABLE=0`; chỉ ~9 % khi chạy chung BLE (xem Hạn chế) |
 | Webserver (T07) | ✅ | |
 | RuleChain, alarm (T12) | ✅ | |
-| Notification (T13) | ✅ | |
+| Notification (T13) | — | Đã cấu hình, không đăng ký điểm |
 | OTA (T14) | ✅ | 1.0.1 → 1.0.2 qua CoreIOT, kiểm SHA-256 |
 | Nhật ký sự cố (N06) | ✅ | Đăng nhập bằng JWT, dữ liệu thật |
 | Số đo Chương 4 trên kit | ⏳ | Script đã có trong `test/hil/` |

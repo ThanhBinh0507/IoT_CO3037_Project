@@ -53,7 +53,7 @@ Không đưa vào báo cáo tài liệu nào chưa tự mở ra đọc.
 | T07 | | 3.2.2 | Mốc video trang web (đăng nhập, điều khiển, khi mất Internet TC8); kết quả TC10 |
 | T11 | | 3.6.1 | Ảnh dashboard; mốc video đổi A101 ↔ A102 (TC11) |
 | T12 | | 3.6.2 | Ảnh RuleChain; mốc video tự tắt (TC6); file `coreiot/rulechain_ktx_room.json` |
-| T13 | | 3.6.2 | Ảnh notification web/email kèm thời điểm |
+| T13 | Không | — | Notification đã cấu hình trên CoreIOT nhưng nhóm không đăng ký điểm; không cần minh chứng |
 | T14 | | 3.6.3 | Mốc video chuỗi `fw_state` tới UPDATED; ảnh FAILED `checksum_mismatch` (TC7.2) |
 | N06 | | 3.7 | Mốc video trang nhật ký sự cố phát hiện cháy và lỗi cảm biến (TC12); file CSV |
 

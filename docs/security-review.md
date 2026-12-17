@@ -20,7 +20,7 @@ Mỗi lỗ hổng có mã **Vxx**. Mã này dùng chung trong kết quả của 
 | V06 | Trung bình | Mất Internet nhưng còn Wi-Fi: `mqtt.connect()` chặn luồng mạng, làm web và nhịp gửi tới Node 2 khựng | đọc mã, cần đo | `hil/web_tc.py --no-internet` | Đã sửa đợt 5, chờ đo trên kit |
 | V07 | Trung bình | Một kết nối HTTP gửi chậm có thể chặn luồng mạng, không cần mật khẩu | đọc mã, cần đo | `hil/web_tc.py --dos` | Đã sửa đợt 5, chờ đo trên kit |
 | V08 | Trung bình | Lệnh Serial thử nghiệm có sẵn trong firmware chính thức; `sim heat -40` làm hệ thống không thấy cháy thật | đọc mã | `static` S15 | Đã sửa đợt 1, chờ nghiệm thu |
-| V09 | Trung bình | Phòng tối bị coi là cảm biến ánh sáng hỏng, có thể gửi notification "cảm biến lỗi" mỗi đêm | đọc mã, cần đo | `hil/serial_tc.py --interactive` | Chưa sửa |
+| V09 | Trung bình | Phòng tối bị coi là cảm biến ánh sáng hỏng, có thể gửi notification "cảm biến lỗi" mỗi đêm | đọc mã, cần đo | `light_health`, `static` S21, `hil/serial_tc.py --interactive` | Đã sửa 16/12/2026, chờ đo trên kit |
 | V10 | Trung bình | DHT20 đọc > 85 °C bị coi là hỏng; DHT20 hỏng khi đang PRE_ALARM không leo thang lên FIRE | test máy tính | `fire_logic_ext`, `static` S20 | Đã sửa đợt 2, chờ đo trên kit |
 | V11 | Thấp | ESP-NOW không mã hóa: thiết bị lạ giả được "phòng trống" (để RuleChain tắt điện) hoặc giả FIRE (Node 2 kêu) | đọc mã | `static` S14 | Chưa sửa |
 | V12 | Thấp | Node 2 dò kênh mất tới ~3,9 s, sát TWDT 5 s; trong lúc dò không gửi PIR | đọc mã, cần đo | `static` S22 | Đã sửa đợt 1, chờ nghiệm thu |
@@ -139,6 +139,10 @@ Lõi an toàn ở core 1 **không** bị ảnh hưởng: ngắt điện vẫn �
 `sensors.cpp`: giá trị thô ≤ 5 **hoặc** ≥ 4090 kéo dài 10 s được coi là dây tuột. Nếu cảm biến của kit cho giá trị gần 0 khi tối, mỗi lần tắt đèn đi ngủ sẽ có "LỖI cảm biến LIGHT". Kéo theo đó: alarm *Sensor fault*, notification T13, LED vàng nháy, và lõi an toàn chuyển sang chế độ suy giảm (chỉ cần nhiệt tăng nhanh là báo cháy).
 
 **Đo:** `serial_tc.py --interactive` (che cảm biến). Nếu đúng như vậy, chỉ coi "dính biên trên" (≥ 4090) là lỗi, hoặc dùng điện trở kéo để phát hiện dây tuột.
+
+**Đã sửa (16/12/2026).** Trên kit, che cảm biến cho `L` khoảng 170–260 và tăng khi sáng hơn (`LIGHT_INVERT = 0`), nên phía tối là giá trị thấp. `light_health.h`: phía tối luôn là số đo hợp lệ; chỉ dính trần phía sáng (≥ 4090, hoặc ≤ 5 khi `LIGHT_INVERT = 1`) liên tục 60 s mới là lỗi. Ngọn lửa, đèn pin hay nắng chiếu thẳng hiếm khi giữ đúng trần lâu như vậy. Test: `test/host/light_health_test.cpp` (14 kiểm tra, gồm 8 giờ tối liên tục), S21; Node 1 ảo mô phỏng cảm biến chập bằng giá trị 4095.
+
+**Còn lại:** dây tín hiệu tuột mà ADC trôi về phía tối thì không phân biệt được với phòng tối, nên không còn báo lỗi; khi đó phát hiện cháy dựa vào ngưỡng nhiệt tuyệt đối (≥ 50 °C). Muốn phát hiện cả trường hợp này cần thêm điện trở kéo lên và đo trên kit.
 
 ## V10. DHT20 trong đám cháy — Trung bình
 

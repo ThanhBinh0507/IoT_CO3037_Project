@@ -22,15 +22,16 @@ Bảng yếu tố liên quan tới dự án này:
 
 | Mã | Yếu tố | Điểm | Dự án đăng ký? |
 |---|---|---|---|
+| T03 | Cảm biến kết nối BLE với thiết bị khác | 1.5 | Có (thêm 04/12/2026) |
 | T06 | ESP-NOW | 1.5 | Có |
 | T07 | Webserver trên thiết bị (tự hiện thực) | 1.0 | Có |
 | T11 | Template, dashboard, giám sát + điều khiển từ xa | 1.0 | Có (rủi ro) |
 | T12 | RuleChain | 1.0 | Có |
-| T13 | Notification khi vượt ngưỡng | 0.5 | Có |
+| T13 | Notification khi vượt ngưỡng | 0.5 | Không (đã cấu hình, không đăng ký điểm) |
 | T14 | OTA firmware | 2.0 | Có (rủi ro, có lỗi) |
 | N06 | Dashboard thiết kế riêng, detect + record sự kiện | 1.0 (cộng) | Dự phòng |
 
-Tổng đăng ký 7.0/8 → biên an toàn chỉ 1.0. T11 và T14 bị chấm một phần là tụt điểm.
+Tổng đăng ký 8/8: T03 1.5 + T06 1.5 + T07 1.0 + T11 1.0 + T12 1.0 + T14 2.0. Không còn biên an toàn: yếu tố nào bị chấm một phần là tụt điểm. (Ban đầu 7.0/8 khi chưa có T03 và còn tính T13.)
 
 ### 0.2 Kiến trúc hiện tại
 
@@ -306,4 +307,5 @@ và ghi vào cuối file này mục nào đã xong / chưa kiểm chứng trên 
 
 | 2026-12-04 | T03 BLE (thêm mã), V20 | Node 2 là GATT server, Node 1 là GATT client; gói PRESENCE đi song song ESP-NOW và BLE, xử lý chung bằng `presence_rx()`; trạng thái phòng ghi ngược qua BLE. Node 1 build cho flash 4 MB, bảng phân vùng `min_spiffs.csv`. Buzzer Node 2 dùng GPIO 25 có sẵn. Thêm `common/room_ble.h`, `ble_link.cpp`, `test/host/room_ble_test.cpp`, S38, S39, `docs/huong-dan-kit.md` | `run_all.sh` không FAIL (app_logic 44, room_ble 16, static 56); `test_virtual_node1.py` 40/40; biên dịch Node 1 (3 env) và Node 2 với NimBLE-Arduino 1.4.3. Chưa chạy trên kit |
 
+| 2026-12-16 | V09 | `light_health.h`: phòng tối là số đo hợp lệ; chỉ dính trần phía sáng 60 s mới là lỗi cảm biến ánh sáng. Node 1 ảo, S21, `serial_tc.py` cập nhật theo. Đồng bộ chân Node 1 với kit thực tế (relay GPIO 8, servo 38, LED 18, IR 3) trong `config.h`, sơ đồ Wokwi, README, hướng dẫn kit | `light_health` 14/14; `run_all.sh` không FAIL; `test_virtual_node1.py` đạt; biên dịch 3 env Node 1 + Node 2. Chưa đo trên kit |
 Unit test sau cụm sửa: `fire_logic` 9/9 pass (không đổi `fire_logic.*`).
